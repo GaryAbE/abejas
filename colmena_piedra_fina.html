@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Colmena de Piedra Fina</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --honey: #E8A020;
+  --gold: #F5C842;
+  --amber: #D4780A;
+  --orange-warm: #E07030;
+  --wood: #8B5A2B;
+  --wood-light: #C4874A;
+  --cream: #FFF8E7;
+  --cream-dark: #F0E2C0;
+  --sage-purple: #5C3D7A;
+  --purple-dark: #3A2450;
+  --purple-mid: #7B4FA0;
+  --bg-dark: #2A1A08;
+  --bg-mid: #3D2810;
+  --text-dark: #2A1505;
+  --text-mid: #5C3010;
+  --blush: #E8907A;
+  --sky-blue: #7EC8E3;
+  --leaf-green: #6B9B5A;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg-dark);
+  font-family: 'Quicksand', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ===== POLLEN PARTICLES ===== */
+#pollen-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.pollen {
+  position: absolute;
+  width: 6px; height: 6px;
+  background: radial-gradient(circle, #F5D060 0%, #E8A020 60%, transparent 100%);
+  border-radius: 50%;
+  opacity: 0;
+  animation: pollenFloat linear infinite;
+}
+@keyframes pollenFloat {
+  0%   { opacity:0; transform: translateY(110vh) rotate(0deg) scale(0.5); }
+  10%  { opacity: 0.7; }
+  90%  { opacity: 0.4; }
+  100% { opacity:0; transform: translateY(-10vh) rotate(720deg) scale(1.2); }
+}
+
+/* ===== MAIN STAGE ===== */
+#app {
+  position: relative;
+  width: 100vw; height: 100vh;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+}
+
+/* ===== HEADER ===== */
+#header {
+  background: linear-gradient(180deg, #1A0D04 0%, var(--bg-dark) 100%);
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--amber);
+  flex-shrink: 0;
+  z-index: 10;
+}
+#title-block { display: flex; flex-direction: column; }
+#main-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(16px, 2.5vw, 26px);
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(232,160,32,0.5);
+  line-height: 1;
+}
+#sub-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(10px, 1.2vw, 13px);
+  color: var(--cream-dark);
+  opacity: 0.8;
+}
+#header-controls { display: flex; align-items: center; gap: 12px; }
+
+/* Sound button */
+#sound-btn {
+  background: none; border: none; cursor: pointer;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+#sound-btn:hover { background: rgba(232,160,32,0.2); }
+
+/* Director mode button */
+#director-btn {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 13px;
+  background: linear-gradient(135deg, var(--purple-dark), var(--sage-purple));
+  color: var(--cream);
+  border: 1.5px solid var(--purple-mid);
+  border-radius: 20px;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+#director-btn:hover { background: linear-gradient(135deg, var(--sage-purple), var(--purple-mid)); }
+
+/* Act indicator */
+#act-indicator {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(10px, 1.5vw, 14px);
+  color: var(--honey);
+  background: rgba(232,160,32,0.15);
+  border: 1px solid rgba(232,160,32,0.3);
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+
+/* ===== STAGE AREA ===== */
+#stage-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Honeycomb background */
+#stage-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(139,90,43,0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(92,61,122,0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(42,26,8,0.8) 0%, transparent 80%),
+    linear-gradient(180deg, #1A0A04 0%, #2D1A0A 40%, #1A0A04 100%);
+}
+#honeycomb-svg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  width: 100%; height: 100%;
+}
+
+/* ===== CHARACTERS STAGE ===== */
+#characters-area {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 10px 3% 0;
+  z-index: 2;
+}
+
+/* Character slots */
+.char-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  position: relative;
+}
+.char-group.left-group { justify-content: flex-start; }
+.char-group.right-group { justify-content: flex-end; }
+
+.char-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.char-slot.speaking {
+  animation: charBounce 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.char-slot.inactive { opacity: 0.4; filter: saturate(0.3); }
+
+@keyframes charBounce {
+  0%   { transform: translateY(0); }
+  30%  { transform: translateY(-18px); }
+  60%  { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+
+.char-name-tag {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(8px, 1vw, 12px);
+  background: rgba(0,0,0,0.6);
+  color: var(--gold);
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin-bottom: 4px;
+  border: 1px solid rgba(232,160,32,0.3);
+  white-space: nowrap;
+}
+
+.char-svg-wrapper {
+  width: clamp(55px, 7vw, 100px);
+  height: clamp(80px, 11vw, 150px);
+  position: relative;
+}
+.char-svg-wrapper svg {
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+  overflow: visible;
+}
+
+/* Wing flap animation for speaking */
+.char-slot.speaking .wing-l { animation: wingFlapL 0.15s ease-in-out infinite alternate; transform-origin: right center; }
+.char-slot.speaking .wing-r { animation: wingFlapR 0.15s ease-in-out infinite alternate; transform-origin: left center; }
+@keyframes wingFlapL { to { transform: rotate(-25deg) scaleY(0.7); } }
+@keyframes wingFlapR { to { transform: rotate(25deg) scaleY(0.7); } }
+
+/* ===== DIALOGUE BUBBLE ===== */
+#dialogue-area {
+  position: relative;
+  z-index: 5;
+  padding: 8px 15px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#speaker-label {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(12px, 1.8vw, 18px);
+  font-weight: 600;
+  padding: 3px 16px;
+  border-radius: 12px;
+  background: var(--honey);
+  color: var(--text-dark);
+  border: 2px solid var(--amber);
+  transition: all 0.3s;
+  min-width: 120px;
+  text-align: center;
+}
+#speaker-label.narrator-label {
+  background: linear-gradient(135deg, var(--purple-dark), var(--sage-purple));
+  color: var(--cream);
+  border-color: var(--purple-mid);
+}
+
+#bubble-wrap {
+  width: 100%;
+  max-width: 820px;
+  position: relative;
+}
+
+#dialogue-bubble {
+  background: var(--cream);
+  border: 3px solid var(--amber);
+  border-radius: 20px;
+  padding: clamp(10px, 1.5vw, 16px) clamp(14px, 2vw, 24px);
+  font-family: 'Quicksand', sans-serif;
+  font-size: clamp(13px, 1.6vw, 18px);
+  font-weight: 600;
+  color: var(--text-dark);
+  line-height: 1.5;
+  min-height: 60px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.8);
+  transition: all 0.3s;
+  text-align: center;
+}
+#dialogue-bubble.narrator-bubble {
+  background: linear-gradient(135deg, #1A0F2A, #2D1A45);
+  border-color: var(--purple-mid);
+  color: var(--cream-dark);
+  font-style: italic;
+}
+#dialogue-bubble.stage-direction {
+  background: rgba(92,61,122,0.15);
+  border-color: rgba(92,61,122,0.4);
+  color: var(--cream-dark);
+  font-style: italic;
+  font-size: clamp(11px, 1.3vw, 15px);
+}
+
+#typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: var(--amber);
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: blink 0.6s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ===== CONTROLS ===== */
+#controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 15px 12px;
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+.ctrl-btn {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(12px, 1.5vw, 16px);
+  font-weight: 600;
+  border: none;
+  border-radius: 24px;
+  cursor: pointer;
+  padding: clamp(8px, 1vw, 12px) clamp(16px, 2vw, 28px);
+  transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ctrl-btn:hover { transform: scale(1.06) translateY(-2px); }
+.ctrl-btn:active { transform: scale(0.97); }
+.ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+#btn-prev {
+  background: linear-gradient(135deg, #3D2810, #5A3818);
+  color: var(--cream-dark);
+  border: 2px solid var(--wood-light);
+}
+#btn-next {
+  background: linear-gradient(135deg, var(--amber), var(--honey));
+  color: var(--text-dark);
+  border: 2px solid var(--gold);
+  box-shadow: 0 3px 12px rgba(232,160,32,0.4);
+}
+
+#progress-bar-wrap {
+  flex: 1;
+  max-width: 300px;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+#progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber), var(--gold));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* ===== CHOICE CARD ===== */
+#choice-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(26,13,4,0.85);
+  backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
+#choice-overlay.active { display: flex; }
+
+#choice-card {
+  background: linear-gradient(160deg, #2D1A0A, #1A0D20);
+  border: 3px solid var(--honey);
+  border-radius: 24px;
+  padding: 30px 40px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(232,160,32,0.3);
+  animation: choiceAppear 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes choiceAppear {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+#choice-question {
+  font-family: 'Quicksand', sans-serif;
+  font-size: clamp(13px, 1.8vw, 18px);
+  font-weight: 600;
+  color: var(--cream);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+#choice-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(18px, 2.5vw, 26px);
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.choice-btn {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(13px, 1.6vw, 17px);
+  font-weight: 600;
+  border: none;
+  border-radius: 18px;
+  cursor: pointer;
+  padding: 14px 28px;
+  width: 100%;
+  margin-bottom: 12px;
+  transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.choice-btn:hover { transform: scale(1.03) translateX(4px); }
+
+#choice-a {
+  background: linear-gradient(135deg, #2D5A1A, #4A8A2A);
+  color: #D4F0A0;
+  border: 2px solid #6AB840;
+}
+#choice-b {
+  background: linear-gradient(135deg, #5A1A2D, #8A2A4A);
+  color: #F0A0B0;
+  border: 2px solid #C04060;
+}
+
+/* ===== DIRECTOR PANEL ===== */
+#director-panel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(26,13,4,0.9);
+  backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#director-panel.active { display: flex; }
+
+#director-card {
+  background: linear-gradient(160deg, #1A0D20, #2D1A0A);
+  border: 3px solid var(--purple-mid);
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 0 80px rgba(123,79,160,0.4);
+  animation: choiceAppear 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+#director-card h2 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 24px;
+  color: var(--purple-mid);
+  margin-bottom: 6px;
+  text-align: center;
+}
+#director-card .subtitle {
+  font-size: 13px;
+  color: var(--cream-dark);
+  text-align: center;
+  margin-bottom: 24px;
+  opacity: 0.8;
+}
+
+.cast-section { margin-bottom: 20px; }
+.cast-section h3 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 16px;
+  color: var(--honey);
+  margin-bottom: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(232,160,32,0.3);
+}
+.cast-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.04);
+  margin-bottom: 6px;
+}
+.cast-role {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 14px;
+  color: var(--gold);
+  min-width: 130px;
+}
+.cast-arrow { color: var(--orange-warm); font-size: 16px; }
+.cast-actor {
+  font-size: 13px;
+  color: var(--cream);
+}
+.cast-note {
+  font-size: 11px;
+  color: var(--purple-mid);
+  font-style: italic;
+  margin-left: auto;
+}
+
+.pedagogy-box {
+  background: linear-gradient(135deg, rgba(92,61,122,0.2), rgba(60,36,80,0.3));
+  border: 1px solid rgba(123,79,160,0.5);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.pedagogy-box h3 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 15px;
+  color: var(--purple-mid);
+  margin-bottom: 8px;
+}
+.pedagogy-box p {
+  font-size: 12px;
+  color: var(--cream-dark);
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+#close-director {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 15px;
+  background: linear-gradient(135deg, var(--purple-dark), var(--sage-purple));
+  color: var(--cream);
+  border: 2px solid var(--purple-mid);
+  border-radius: 20px;
+  padding: 10px 28px;
+  cursor: pointer;
+  display: block;
+  margin: 20px auto 0;
+  transition: all 0.2s;
+}
+#close-director:hover { background: linear-gradient(135deg, var(--sage-purple), var(--purple-mid)); }
+
+/* ===== END CARD ===== */
+#end-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(26,13,4,0.9);
+  backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+#end-overlay.active { display: flex; }
+
+#end-card {
+  background: linear-gradient(160deg, #1A0D20, #2D1A0A);
+  border: 3px solid var(--honey);
+  border-radius: 24px;
+  padding: 36px 40px;
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+  animation: choiceAppear 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 0 80px rgba(232,160,32,0.3);
+}
+#end-card .end-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(20px, 3vw, 30px);
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+#end-card .end-quote {
+  font-family: 'Quicksand', sans-serif;
+  font-size: clamp(13px, 1.6vw, 16px);
+  color: var(--cream-dark);
+  line-height: 1.7;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+#btn-restart {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 16px;
+  background: linear-gradient(135deg, var(--amber), var(--honey));
+  color: var(--text-dark);
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  padding: 12px 32px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+#btn-restart:hover { transform: scale(1.05); }
+
+/* Responsive */
+@media (max-width: 600px) {
+  #characters-area { padding: 6px 2% 0; gap: 2px; }
+  .char-group { gap: 2px; }
+  .char-svg-wrapper { width: 52px; height: 75px; }
+  #choice-card { padding: 20px 16px; }
+}
+
+/* ===== IMAGEN DE ESCENA ===== */
+
+#story-art{
+  position:absolute;
+
+  top:20px;
+
+  left:50%;
+  transform:translateX(-50%) scale(.9);
+
+  width:min(45vw,500px);
+  max-height:40vh;
+
+  opacity:0;
+
+  transition:
+    opacity .8s ease,
+    transform .8s ease;
+
+  z-index:4;
+
+  pointer-events:none;
+
+  display:flex;
+  justify-content:center;
+}
+
+#story-art.show{
+  opacity:1;
+  transform:translateX(-50%) scale(1);
+}
+
+#story-art img{
+  width:100%;
+  max-height:40vh;
+
+  object-fit:contain;
+
+  border-radius:20px;
+
+  border:4px solid #F5C842;
+
+  box-shadow:
+    0 0 25px rgba(245,200,66,.35),
+    0 0 60px rgba(245,200,66,.15);
+}
+</style>
+</head>
+<body>
+
+<!-- Pollen layer -->
+<div id="pollen-layer"></div>
+
+<div id="app">
+  <!-- HEADER -->
+  <header id="header">
+    <div id="title-block">
+      <div id="main-title">La Colmena de Piedra Fina</div>
+      <div id="sub-title">Teatro interactivo comunitario · MESCP</div>
+    </div>
+    <div id="header-controls">
+      <div id="act-indicator">Acto 1</div>
+      <button id="director-btn">Modo Director</button>
+      <button id="sound-btn" title="Activar/Silenciar sonido">
+        <svg id="sound-icon" viewBox="0 0 36 36" width="28" height="28" fill="none">
+          <circle cx="18" cy="18" r="17" fill="rgba(232,160,32,0.15)" stroke="#E8A020" stroke-width="1.5"/>
+          <!-- Speaker cone -->
+          <path d="M10 14h4l6-5v18l-6-5h-4z" fill="#F5C842"/>
+          <!-- Sound waves (shown when unmuted) -->
+          <g id="wave-lines">
+            <path d="M23 12 Q27 18 23 24" stroke="#F5C842" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            <path d="M25 9 Q31 18 25 27" stroke="#F5C842" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+          </g>
+          <!-- X mute mark (hidden when unmuted) -->
+          <g id="mute-lines" display="none">
+            <line x1="23" y1="13" x2="30" y2="23" stroke="#E07030" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="30" y1="13" x2="23" y2="23" stroke="#E07030" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- STAGE -->
+  <div id="stage-wrapper">
+    <div id="stage-bg">
+      <svg id="honeycomb-svg" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="hex-pattern" x="0" y="0" width="28" height="24" patternUnits="userSpaceOnUse">
+            <polygon points="14,2 22,7 22,17 14,22 6,17 6,7" fill="none" stroke="#E8A020" stroke-width="0.8"/>
+          </pattern>
+          <pattern id="hex-pattern2" x="14" y="12" width="28" height="24" patternUnits="userSpaceOnUse">
+            <polygon points="14,2 22,7 22,17 14,22 6,17 6,7" fill="none" stroke="#E8A020" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="200" height="150" fill="url(#hex-pattern)"/>
+        <rect width="200" height="150" fill="url(#hex-pattern2)"/>
+      </svg>
+    </div>
+
+    <!-- CHARACTERS AREA -->
+    <div id="characters-area">
+      <!-- LEFT: Obreras -->
+      <div class="char-group left-group" id="left-group">
+        <!-- Obrera 3 -->
+        <div class="char-slot inactive" id="char-obrera3" data-char="obrera3">
+          <div class="char-name-tag">Obrera 3</div>
+          <div class="char-svg-wrapper">
+            <!-- OBRERA SVG -->
+            <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+              <!-- Wings -->
+              <ellipse class="wing-l" cx="18" cy="45" rx="14" ry="8" fill="rgba(126,200,227,0.65)" stroke="rgba(126,200,227,0.9)" stroke-width="1"/>
+              <ellipse class="wing-r" cx="62" cy="45" rx="14" ry="8" fill="rgba(126,200,227,0.65)" stroke="rgba(126,200,227,0.9)" stroke-width="1"/>
+              <!-- Antenas -->
+              <line x1="32" y1="12" x2="24" y2="2" stroke="#3D2010" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="23" cy="1" r="3" fill="#E8A020" stroke="#3D2010" stroke-width="1"/>
+              <line x1="48" y1="12" x2="56" y2="2" stroke="#3D2010" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="57" cy="1" r="3" fill="#E8A020" stroke="#3D2010" stroke-width="1"/>
+              <!-- Head -->
+              <circle cx="40" cy="22" r="18" fill="#E8B820" stroke="#C48010" stroke-width="2"/>
+              <!-- Stripes on head -->
+              <path d="M24 24 Q40 20 56 24" stroke="#3D2010" stroke-width="2.5" fill="none" opacity="0.4"/>
+              <!-- Eyes - indignant expression (id based) -->
+              <g class="eyes">
+                <circle cx="32" cy="22" r="6" fill="white" stroke="#3D2010" stroke-width="1.5"/>
+                <circle cx="48" cy="22" r="6" fill="white" stroke="#3D2010" stroke-width="1.5"/>
+                <circle cx="33" cy="22" r="3" fill="#2A1010"/>
+                <circle cx="49" cy="22" r="3" fill="#2A1010"/>
+                <circle cx="34" cy="21" r="1" fill="white"/>
+                <circle cx="50" cy="21" r="1" fill="white"/>
+              </g>
+              <!-- Brows - firm -->
+              <g class="brows">
+                <path d="M27 16 Q32 14 37 16" stroke="#3D2010" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M43 16 Q48 14 53 16" stroke="#3D2010" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
+              <!-- Mouth -->
+              <g class="mouth">
+                <path d="M34 31 Q40 28 46 31" stroke="#3D2010" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              </g>
+              <!-- Cheeks -->
+              <circle cx="27" cy="28" r="4" fill="#E8907A" opacity="0.6"/>
+              <circle cx="53" cy="28" r="4" fill="#E8907A" opacity="0.6"/>
+              <!-- Body - apron -->
+              <rect x="24" y="40" width="32" height="52" rx="10" fill="#E8A020" stroke="#C48010" stroke-width="1.5"/>
+              <!-- Stripes -->
+              <rect x="24" y="47" width="32" height="6" fill="#3D2010" rx="2" opacity="0.7"/>
+              <rect x="24" y="60" width="32" height="6" fill="#3D2010" rx="2" opacity="0.7"/>
+              <!-- Apron -->
+              <rect x="28" y="44" width="24" height="40" rx="6" fill="#8B5A2B" opacity="0.8"/>
+              <rect x="34" y="44" width="12" height="2" rx="1" fill="#C4874A"/>
+              <!-- Arms -->
+              <ellipse cx="18" cy="58" rx="7" ry="12" fill="#E8A020" stroke="#C48010" stroke-width="1.5" transform="rotate(-10 18 58)"/>
+              <ellipse cx="62" cy="58" rx="7" ry="12" fill="#E8A020" stroke="#C48010" stroke-width="1.5" transform="rotate(10 62 58)"/>
+              <!-- Hands raised (finger pointing) -->
+              <circle cx="14" cy="45" r="5" fill="#D4900A"/>
+              <line x1="11" y1="41" x2="9" y2="36" stroke="#D4900A" stroke-width="3" stroke-linecap="round"/>
+              <!-- Legs -->
+              <rect x="30" y="90" width="8" height="18" rx="4" fill="#E8A020" stroke="#C48010" stroke-width="1"/>
+              <rect x="42" y="90" width="8" height="18" rx="4" fill="#E8A020" stroke="#C48010" stroke-width="1"/>
+              <!-- Shoes -->
+              <ellipse cx="34" cy="109" rx="7" ry="4" fill="#3D2010"/>
+              <ellipse cx="46" cy="109" rx="7" ry="4" fill="#3D2010"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Obrera 2 -->
+        <div class="char-slot inactive" id="char-obrera2" data-char="obrera2">
+          <div class="char-name-tag">Obrera 2</div>
+          <div class="char-svg-wrapper">
+            <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+              <ellipse class="wing-l" cx="16" cy="44" rx="13" ry="8" fill="rgba(126,200,227,0.65)" stroke="rgba(126,200,227,0.9)" stroke-width="1"/>
+              <ellipse class="wing-r" cx="64" cy="44" rx="13" ry="8" fill="rgba(126,200,227,0.65)" stroke="rgba(126,200,227,0.9)" stroke-width="1"/>
+              <line x1="33" y1="12" x2="26" y2="2" stroke="#3D2010" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="25" cy="1" r="3" fill="#E8A020" stroke="#3D2010" stroke-width="1"/>
+              <line x1="47" y1="12" x2="54" y2="2" stroke="#3D2010" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="55" cy="1" r="3" fill="#E8A020" stroke="#3D2010" stroke-width="1"/>
+              <circle cx="40" cy="22" r="18" fill="#F0C030" stroke="#C48010" stroke-width="2"/>
+              <path d="M24 26 Q40 22 56 26" stroke="#3D2010" stroke-width="2.5" fill="none" opacity="0.35"/>
+              <!-- Eyes - excited/emocionada -->
+              <circle cx="32" cy="22" r="6.5" fill="white" stroke="#3D2010" stroke-width="1.5"/>
+              <circle cx="48" cy="22" r="6.5" fill="white" stroke="#3D2010" stroke-width="1.5"/>
+              <circle cx="32" cy="23" r="3.5" fill="#2A1010"/>
+              <circle cx="48" cy="23" r="3.5" fill="#2A1010"/>
+              <circle cx="33" cy="21" r="1.2" fill="white"/>
+              <circle cx="49" cy="21" r="1.2" fill="white"/>
+              <!-- Brows - happy arch -->
+              <path d="M27 15 Q32 12 37 15" stroke="#3D2010" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M43 15 Q48 12 53 15" stroke="#3D2010" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <!-- Mouth smile -->
+              <path d="M34 30 Q40 36 46 30" stroke="#3D2010" stroke-width="1.8" fill="#FF9070" stroke-linecap="round"/>
+              <circle cx="27" cy="28" r="4" fill="#E8907A" opacity="0.65"/>
+              <circle cx="53" cy="28" r="4" fill="#E8907A" opacity="0.65"/>
+              <rect x="24" y="40" width="32" height="52" rx="10" fill="#F0C030" stroke="#C48010" stroke-width="1.5"/>
+              <rect x="24" y="47" width="32" height="6" fill="#3D2010" rx="2" opacity="0.65"/>
+              <rect x="24" y="60" width="32" height="6" fill="#3D2010" rx="2" opacity="0.65"/>
+              <rect x="28" y="44" width="24" height="40" rx="6" fill="#7A4A20" opacity="0.8"/>
+              <rect x="34" y="44" width="12" height="2" rx="1" fill="#B07030"/>
+              <ellipse cx="17" cy="57" rx="7" ry="12" fill="#F0C030" stroke="#C48010" stroke-width="1.5" transform="rotate(-15 17 57)"/>
+              <ellipse cx="63" cy="57" rx="7" ry="12" fill="#F0C030" stroke="#C48010" stroke-width="1.5" transform="rotate(15 63 57)"/>
+              <!-- Hands clasped in excitement -->
+              <circle cx="12" cy="44" r="5" fill="#D4A000"/>
+              <circle cx="68" cy="44" r="5" fill="#D4A000"/>
+              <rect x="30" y="90" width="8" height="18" rx="4" fill="#F0C030" stroke="#C48010" stroke-width="1"/>
+              <rect x="42" y="90" width="8" height="18" rx="4" fill="#F0C030" stroke="#C48010" stroke-width="1"/>
+              <ellipse cx="34" cy="109" rx="7" ry="4" fill="#3D2010"/>
+              <ellipse cx="46" cy="109" rx="7" ry="4" fill="#3D2010"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SISA (main protagonist) -->
+        <div class="char-slot inactive" id="char-sisa" data-char="sisa">
+          <div class="char-name-tag" style="background: rgba(232,160,32,0.3); border-color: var(--honey); color: var(--gold);">Sisa</div>
+          <div class="char-svg-wrapper" style="width: clamp(65px, 9vw, 120px); height: clamp(95px, 13vw, 175px);">
+            <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+              <!-- Wings (bigger, shinier) -->
+              <ellipse class="wing-l" cx="14" cy="43" rx="16" ry="9" fill="rgba(126,200,227,0.7)" stroke="rgba(200,230,250,0.9)" stroke-width="1.2"/>
+              <ellipse class="wing-r" cx="66" cy="43" rx="16" ry="9" fill="rgba(126,200,227,0.7)" stroke="rgba(200,230,250,0.9)" stroke-width="1.2"/>
+              <!-- Antenas -->
+              <line x1="32" y1="10" x2="22" y2="0" stroke="#3D2010" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="21" cy="0" r="3.5" fill="#E84020" stroke="#3D2010" stroke-width="1.2"/>
+              <line x1="48" y1="10" x2="58" y2="0" stroke="#3D2010" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="59" cy="0" r="3.5" fill="#E84020" stroke="#3D2010" stroke-width="1.2"/>
+              <!-- ORANGE FLOWER on head (Sisa's distinctive mark) -->
+              <g transform="translate(52, 8)">
+                <circle cx="0" cy="0" r="5" fill="#FF7020" stroke="#C04000" stroke-width="1"/>
+                <ellipse cx="0" cy="-7" rx="3" ry="4" fill="#FF9040" opacity="0.9"/>
+                <ellipse cx="0" cy="7" rx="3" ry="4" fill="#FF9040" opacity="0.9"/>
+                <ellipse cx="-7" cy="0" rx="4" ry="3" fill="#FF9040" opacity="0.9"/>
+                <ellipse cx="7" cy="0" rx="4" ry="3" fill="#FF9040" opacity="0.9"/>
+                <circle cx="0" cy="0" r="3" fill="#FFD000"/>
+              </g>
+              <!-- Head (slightly bigger, more prominent) -->
+              <circle cx="40" cy="22" r="20" fill="#EDBA25" stroke="#C48010" stroke-width="2.2"/>
+              <!-- Hair/head band -->
+              <path d="M20 22 Q24 10 40 8 Q56 10 60 22" fill="#3D2010" opacity="0.85"/>
+              <!-- Stripes on body -->
+              <path d="M22 26 Q40 22 58 26" stroke="#3D2010" stroke-width="2.5" fill="none" opacity="0.4"/>
+              <!-- Eyes - determined -->
+              <circle cx="32" cy="22" r="7" fill="white" stroke="#3D2010" stroke-width="1.8"/>
+              <circle cx="48" cy="22" r="7" fill="white" stroke="#3D2010" stroke-width="1.8"/>
+              <circle cx="33" cy="22" r="4" fill="#1A0808"/>
+              <circle cx="49" cy="22" r="4" fill="#1A0808"/>
+              <circle cx="34" cy="21" r="1.5" fill="white"/>
+              <circle cx="50" cy="21" r="1.5" fill="white"/>
+              <!-- Strong brows (determined) -->
+              <g class="brows">
+                <path d="M26 15 Q32 12 38 15" stroke="#3D2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M42 15 Q48 12 54 15" stroke="#3D2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </g>
+              <!-- Mouth - firm smile -->
+              <path d="M33 31 Q40 35 47 31" stroke="#3D2010" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <!-- Cheeks -->
+              <circle cx="26" cy="28" r="5" fill="#E8907A" opacity="0.7"/>
+              <circle cx="54" cy="28" r="5" fill="#E8907A" opacity="0.7"/>
+              <!-- Body -->
+              <rect x="22" y="42" width="36" height="54" rx="11" fill="#EDBA25" stroke="#C48010" stroke-width="1.8"/>
+              <rect x="22" y="49" width="36" height="6" fill="#3D2010" rx="2" opacity="0.7"/>
+              <rect x="22" y="62" width="36" height="6" fill="#3D2010" rx="2" opacity="0.7"/>
+              <!-- Apron (brown overalls) -->
+              <rect x="27" y="45" width="26" height="44" rx="7" fill="#7A4A20" opacity="0.85"/>
+              <rect x="35" y="45" width="10" height="2.5" rx="1" fill="#C4874A"/>
+              <!-- Arms -->
+              <ellipse cx="16" cy="57" rx="7.5" ry="13" fill="#EDBA25" stroke="#C48010" stroke-width="1.8" transform="rotate(-12 16 57)"/>
+              <ellipse cx="64" cy="57" rx="7.5" ry="13" fill="#EDBA25" stroke="#C48010" stroke-width="1.8" transform="rotate(12 64 57)"/>
+              <!-- Fist raised (determined) -->
+              <circle cx="10" cy="43" r="6" fill="#C49010"/>
+              <line x1="7" y1="39" x2="5" y2="33" stroke="#C49010" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Legs -->
+              <rect x="29" y="94" width="9" height="18" rx="4.5" fill="#EDBA25" stroke="#C48010" stroke-width="1.2"/>
+              <rect x="42" y="94" width="9" height="18" rx="4.5" fill="#EDBA25" stroke="#C48010" stroke-width="1.2"/>
+              <ellipse cx="33" cy="112" rx="8" ry="4.5" fill="#3D2010"/>
+              <ellipse cx="46" cy="112" rx="8" ry="4.5" fill="#3D2010"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage floor line -->
+      <div style="position:absolute; bottom:0; left:0; right:0; height:3px; background:linear-gradient(90deg, transparent, rgba(232,160,32,0.4), transparent);"></div>
+
+      <!-- RIGHT: Guardianes + Abejorro -->
+      <div class="char-group right-group" id="right-group">
+
+        <!-- Viejo Guardian 4 -->
+        <div class="char-slot inactive" id="char-guardian4" data-char="guardian4">
+          <div class="char-name-tag">Guardian 4</div>
+          <div class="char-svg-wrapper">
+            <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+              <ellipse class="wing-l" cx="19" cy="48" rx="11" ry="6" fill="rgba(150,130,180,0.5)" stroke="rgba(180,150,210,0.7)" stroke-width="1"/>
+              <ellipse class="wing-r" cx="61" cy="48" rx="11" ry="6" fill="rgba(150,130,180,0.5)" stroke="rgba(180,150,210,0.7)" stroke-width="1"/>
+              <line x1="33" y1="12" x2="27" y2="3" stroke="#3D3030" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="26" cy="2" r="3" fill="#CCCCCC" stroke="#3D3030" stroke-width="1"/>
+              <line x1="47" y1="12" x2="53" y2="3" stroke="#3D3030" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="54" cy="2" r="3" fill="#CCCCCC" stroke="#3D3030" stroke-width="1"/>
+              <circle cx="40" cy="22" r="18" fill="#C4A028" stroke="#806010" stroke-width="2"/>
+              <path d="M22 20 Q26 10 34 14 Q28 8 40 8 Q52 8 46 14 Q54 10 58 20" fill="#E8E0D0" opacity="0.9"/>
+              <circle cx="32" cy="22" r="7" fill="rgba(200,240,255,0.3)" stroke="#604030" stroke-width="2"/>
+              <circle cx="48" cy="22" r="7" fill="rgba(200,240,255,0.3)" stroke="#604030" stroke-width="2"/>
+              <line x1="39" y1="22" x2="41" y2="22" stroke="#604030" stroke-width="1.5"/>
+              <line x1="25" y1="22" x2="20" y2="24" stroke="#604030" stroke-width="1.5"/>
+              <line x1="55" y1="22" x2="60" y2="24" stroke="#604030" stroke-width="1.5"/>
+              <circle cx="32" cy="22" r="3.5" fill="#2A1010"/>
+              <circle cx="48" cy="22" r="3.5" fill="#2A1010"/>
+              <circle cx="33" cy="21" r="1" fill="white"/>
+              <circle cx="49" cy="21" r="1" fill="white"/>
+              <path d="M25 14 Q32 11 39 14" stroke="#E8E0D0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M41 14 Q48 11 55 14" stroke="#E8E0D0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M30 32 Q36 35 40 32 Q44 35 50 32" fill="#D0C8B0" stroke="#B0A890" stroke-width="1" opacity="0.9"/>
+              <path d="M33 36 Q40 33 47 36" stroke="#3D2010" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M18 42 L16 100 L64 100 L62 42 Q50 50 40 48 Q30 50 18 42Z" fill="#1A1040" stroke="#4C2070" stroke-width="1.5"/>
+              <path d="M20 55 Q40 60 60 55" stroke="#6B3F90" stroke-width="3" fill="none"/>
+              <path d="M18 60 L10 85 L20 88 L22 68Z" fill="#1A1040" stroke="#4C2070" stroke-width="1"/>
+              <path d="M62 60 L70 85 L60 88 L58 68Z" fill="#1A1040" stroke="#4C2070" stroke-width="1"/>
+              <line x1="68" y1="40" x2="72" y2="105" stroke="#7A4A20" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="69,38 67,41 69,44 71,41" fill="#9090FF" stroke="#6060CC" stroke-width="1"/>
+              <circle cx="12" cy="82" r="5" fill="#C49020"/>
+              <line x1="9" y1="77" x2="6" y2="71" stroke="#C49020" stroke-width="3" stroke-linecap="round"/>
+              <rect x="29" y="98" width="8" height="14" rx="4" fill="#1A1040"/>
+              <rect x="43" y="98" width="8" height="14" rx="4" fill="#1A1040"/>
+              <ellipse cx="33" cy="113" rx="7" ry="4" fill="#2A1008"/>
+              <ellipse cx="47" cy="113" rx="7" ry="4" fill="#2A1008"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Viejo Guardian 2 -->
+        <div class="char-slot inactive" id="char-guardian2" data-char="guardian2">
+          <div class="char-name-tag">Guardian 2</div>
+          <div class="char-svg-wrapper">
+            <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+              <!-- Small wings -->
+              <ellipse class="wing-l" cx="19" cy="48" rx="11" ry="6" fill="rgba(150,130,180,0.5)" stroke="rgba(180,150,210,0.7)" stroke-width="1"/>
+              <ellipse class="wing-r" cx="61" cy="48" rx="11" ry="6" fill="rgba(150,130,180,0.5)" stroke="rgba(180,150,210,0.7)" stroke-width="1"/>
+              <!-- Antenas with white tips (grey/old) -->
+              <line x1="33" y1="12" x2="27" y2="3" stroke="#3D3030" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="26" cy="2" r="3" fill="#CCCCCC" stroke="#3D3030" stroke-width="1"/>
+              <line x1="47" y1="12" x2="53" y2="3" stroke="#3D3030" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="54" cy="2" r="3" fill="#CCCCCC" stroke="#3D3030" stroke-width="1"/>
+              <!-- Head -->
+              <circle cx="40" cy="22" r="18" fill="#D4A830" stroke="#8A6010" stroke-width="2"/>
+              <!-- White hair/beard wisps -->
+              <path d="M22 20 Q26 10 34 14 Q28 8 40 8 Q52 8 46 14 Q54 10 58 20" fill="#E8E0D0" opacity="0.9"/>
+              <!-- Glasses -->
+              <circle cx="32" cy="22" r="7" fill="rgba(200,240,255,0.3)" stroke="#604030" stroke-width="2"/>
+              <circle cx="48" cy="22" r="7" fill="rgba(200,240,255,0.3)" stroke="#604030" stroke-width="2"/>
+              <line x1="39" y1="22" x2="41" y2="22" stroke="#604030" stroke-width="1.5"/>
+              <line x1="25" y1="22" x2="20" y2="24" stroke="#604030" stroke-width="1.5"/>
+              <line x1="55" y1="22" x2="60" y2="24" stroke="#604030" stroke-width="1.5"/>
+              <!-- Eyes behind glasses - stern -->
+              <circle cx="32" cy="22" r="3.5" fill="#2A1010"/>
+              <circle cx="48" cy="22" r="3.5" fill="#2A1010"/>
+              <circle cx="33" cy="21" r="1" fill="white"/>
+              <circle cx="49" cy="21" r="1" fill="white"/>
+              <!-- Bushy brows (furrowed) -->
+              <path d="M25 14 Q32 11 39 14" stroke="#E8E0D0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M41 14 Q48 11 55 14" stroke="#E8E0D0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <!-- Mustache -->
+              <path d="M30 32 Q36 35 40 32 Q44 35 50 32" fill="#D0C8B0" stroke="#B0A890" stroke-width="1" opacity="0.9"/>
+              <!-- Mouth stern -->
+              <path d="M34 36 Q40 34 46 36" stroke="#3D2010" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <!-- Robe (purple/dark) -->
+              <path d="M18 42 L16 100 L64 100 L62 42 Q50 50 40 48 Q30 50 18 42Z" fill="#3A1A50" stroke="#5C3080" stroke-width="1.5"/>
+              <!-- Purple sash -->
+              <path d="M20 55 Q40 60 60 55" stroke="#7B4FA0" stroke-width="3" fill="none"/>
+              <!-- Arms in robe -->
+              <path d="M18 60 L10 85 L20 88 L22 68Z" fill="#3A1A50" stroke="#5C3080" stroke-width="1"/>
+              <path d="M62 60 L70 85 L60 88 L58 68Z" fill="#3A1A50" stroke="#5C3080" stroke-width="1"/>
+              <!-- Staff (RIGHT hand) -->
+              <line x1="68" y1="40" x2="72" y2="105" stroke="#7A4A20" stroke-width="4" stroke-linecap="round"/>
+              <!-- Gem on staff -->
+              <polygon points="69,38 67,41 69,44 71,41" fill="#7070FF" stroke="#5050CC" stroke-width="1"/>
+              <!-- Pointing finger (left) -->
+              <circle cx="12" cy="82" r="5" fill="#C49020"/>
+              <line x1="9" y1="77" x2="6" y2="71" stroke="#C49020" stroke-width="3" stroke-linecap="round"/>
+              <!-- Legs -->
+              <rect x="29" y="98" width="8" height="14" rx="4" fill="#3A1A50"/>
+              <rect x="43" y="98" width="8" height="14" rx="4" fill="#3A1A50"/>
+              <ellipse cx="33" cy="113" rx="7" ry="4" fill="#2A1008"/>
+              <ellipse cx="47" cy="113" rx="7" ry="4" fill="#2A1008"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Abejorro -->
+        <div class="char-slot inactive" id="char-abejorro" data-char="abejorro">
+          <div class="char-name-tag">Abejorro</div>
+          <div class="char-svg-wrapper">
+            <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+              <!-- Small stubby wings -->
+              <ellipse class="wing-l" cx="17" cy="50" rx="12" ry="6" fill="rgba(180,160,210,0.55)" stroke="rgba(200,180,230,0.7)" stroke-width="1"/>
+              <ellipse class="wing-r" cx="63" cy="50" rx="12" ry="6" fill="rgba(180,160,210,0.55)" stroke="rgba(200,180,230,0.7)" stroke-width="1"/>
+              <!-- Antenas (thick and short) -->
+              <line x1="34" y1="12" x2="29" y2="4" stroke="#2A1A10" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="28" cy="3" r="3.5" fill="#E8A020" stroke="#2A1A10" stroke-width="1"/>
+              <line x1="46" y1="12" x2="51" y2="4" stroke="#2A1A10" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="52" cy="3" r="3.5" fill="#E8A020" stroke="#2A1A10" stroke-width="1"/>
+              <!-- Large fuzzy body outline -->
+              <ellipse cx="40" cy="70" rx="26" ry="34" fill="#C89010" stroke="#8A6000" stroke-width="2"/>
+              <!-- Fuzz texture (circles) -->
+              <circle cx="20" cy="60" r="4" fill="#E0A818" opacity="0.5"/>
+              <circle cx="60" cy="60" r="4" fill="#E0A818" opacity="0.5"/>
+              <circle cx="15" cy="75" r="3" fill="#E0A818" opacity="0.4"/>
+              <circle cx="65" cy="75" r="3" fill="#E0A818" opacity="0.4"/>
+              <!-- Stripes on body -->
+              <rect x="16" y="58" width="48" height="8" rx="3" fill="#2A1A10" opacity="0.75"/>
+              <rect x="16" y="74" width="48" height="8" rx="3" fill="#2A1A10" opacity="0.75"/>
+              <rect x="16" y="90" width="48" height="8" rx="3" fill="#2A1A10" opacity="0.6"/>
+              <!-- Purple scarf -->
+              <path d="M22 46 Q40 52 58 46" stroke="#7B4FA0" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <!-- Head (larger, rounder) -->
+              <circle cx="40" cy="24" r="20" fill="#D4A020" stroke="#8A6000" stroke-width="2.5"/>
+              <!-- Eyes - proud/arrogant -->
+              <circle cx="32" cy="24" r="7" fill="white" stroke="#2A1A10" stroke-width="2"/>
+              <circle cx="48" cy="24" r="7" fill="white" stroke="#2A1A10" stroke-width="2"/>
+              <circle cx="31" cy="24" r="3.5" fill="#1A0A08"/>
+              <circle cx="47" cy="24" r="3.5" fill="#1A0A08"/>
+              <circle cx="32" cy="23" r="1.2" fill="white"/>
+              <circle cx="48" cy="23" r="1.2" fill="white"/>
+              <!-- Arrogant brows (raised high) -->
+              <path d="M26 16 Q32 14 38 17" stroke="#2A1A10" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M42 17 Q48 14 54 16" stroke="#2A1A10" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <!-- Smug mouth -->
+              <path d="M34 34 Q40 37 46 34" stroke="#2A1A10" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <circle cx="28" cy="30" r="4" fill="#E8907A" opacity="0.55"/>
+              <circle cx="52" cy="30" r="4" fill="#E8907A" opacity="0.55"/>
+              <!-- Arms (stubby, crossed or pointing) -->
+              <ellipse cx="16" cy="65" rx="9" ry="11" fill="#C89010" stroke="#8A6000" stroke-width="1.5" transform="rotate(-10 16 65)"/>
+              <ellipse cx="64" cy="65" rx="9" ry="11" fill="#C89010" stroke="#8A6000" stroke-width="1.5" transform="rotate(10 64 65)"/>
+              <!-- Fist raised proud -->
+              <circle cx="10" cy="53" r="6" fill="#A87010"/>
+              <!-- Legs (short) -->
+              <rect x="29" y="100" width="8" height="12" rx="4" fill="#C89010" stroke="#8A6000" stroke-width="1"/>
+              <rect x="43" y="100" width="8" height="12" rx="4" fill="#C89010" stroke="#8A6000" stroke-width="1"/>
+              <ellipse cx="33" cy="113" rx="7" ry="4" fill="#2A1010"/>
+              <ellipse cx="47" cy="113" rx="7" ry="4" fill="#2A1010"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Viejo Guardian 1 -->
+        <div class="char-slot inactive" id="char-guardian1" data-char="guardian1">
+          <div class="char-name-tag">Guardian 1</div>
+          <div class="char-svg-wrapper" style="width: clamp(62px, 8.5vw, 115px); height: clamp(90px, 12.5vw, 165px);">
+            <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+              <ellipse class="wing-l" cx="18" cy="47" rx="12" ry="7" fill="rgba(140,110,180,0.5)" stroke="rgba(170,140,210,0.7)" stroke-width="1"/>
+              <ellipse class="wing-r" cx="62" cy="47" rx="12" ry="7" fill="rgba(140,110,180,0.5)" stroke="rgba(170,140,210,0.7)" stroke-width="1"/>
+              <!-- Antenas -->
+              <line x1="33" y1="11" x2="25" y2="1" stroke="#302020" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="24" cy="0" r="3.5" fill="#D0D0D0" stroke="#302020" stroke-width="1.2"/>
+              <line x1="47" y1="11" x2="55" y2="1" stroke="#302020" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="56" cy="0" r="3.5" fill="#D0D0D0" stroke="#302020" stroke-width="1.2"/>
+              <!-- Head -->
+              <circle cx="40" cy="22" r="20" fill="#C8A020" stroke="#806000" stroke-width="2.5"/>
+              <!-- White hair (larger tuft) -->
+              <path d="M20 18 Q25 6 40 5 Q55 6 60 18 Q55 8 40 8 Q25 8 20 18Z" fill="#F0EDE0" opacity="0.95"/>
+              <!-- White BIG mustache -->
+              <path d="M26 33 Q33 38 40 34 Q47 38 54 33 Q48 30 40 32 Q32 30 26 33Z" fill="#F0EDE0" stroke="#D0C8B0" stroke-width="1"/>
+              <!-- Round glasses -->
+              <circle cx="31" cy="23" r="8" fill="rgba(220,240,255,0.25)" stroke="#604030" stroke-width="2.2"/>
+              <circle cx="49" cy="23" r="8" fill="rgba(220,240,255,0.25)" stroke="#604030" stroke-width="2.2"/>
+              <line x1="39" y1="23" x2="41" y2="23" stroke="#604030" stroke-width="1.8"/>
+              <line x1="23" y1="23" x2="17" y2="26" stroke="#604030" stroke-width="1.8"/>
+              <line x1="57" y1="23" x2="63" y2="26" stroke="#604030" stroke-width="1.8"/>
+              <!-- Eyes (angry squint) -->
+              <ellipse cx="31" cy="23" rx="3" ry="2.5" fill="#1A0808"/>
+              <ellipse cx="49" cy="23" rx="3" ry="2.5" fill="#1A0808"/>
+              <circle cx="32" cy="22" r="0.9" fill="white"/>
+              <circle cx="50" cy="22" r="0.9" fill="white"/>
+              <!-- Thick white brows - VERY furrowed (angry V) -->
+              <path d="M24 13 Q31 10 38 14" stroke="#F0EDE0" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <path d="M42 14 Q49 10 56 13" stroke="#F0EDE0" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <!-- Mouth (shouting/open) -->
+              <path d="M33 38 Q40 44 47 38" fill="#8A3010" stroke="#502010" stroke-width="1.5"/>
+              <!-- Dark robe (more elaborate) -->
+              <path d="M16 42 L14 104 L66 104 L64 42 Q52 52 40 50 Q28 52 16 42Z" fill="#2A1540" stroke="#5C3080" stroke-width="2"/>
+              <!-- Purple sash -->
+              <path d="M18 55 Q40 62 62 55" stroke="#7B4FA0" stroke-width="4" fill="none"/>
+              <path d="M18 65 Q40 70 62 65" stroke="#5C3060" stroke-width="2" fill="none" opacity="0.5"/>
+              <!-- STAFF (left hand, being shaken) -->
+              <line x1="12" y1="38" x2="16" y2="105" stroke="#8B5A2B" stroke-width="5" stroke-linecap="round"/>
+              <!-- Gem on staff -->
+              <polygon points="11,36 9,39 11,43 14,40 14,36" fill="#5080FF" stroke="#3060CC" stroke-width="1.2"/>
+              <!-- Pointing arm (right) -->
+              <path d="M62 55 L72 75 L68 78 L62 65Z" fill="#2A1540" stroke="#5C3080" stroke-width="1"/>
+              <circle cx="72" cy="76" r="5.5" fill="#B08010"/>
+              <line x1="75" y1="71" x2="79" y2="65" stroke="#B08010" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- Legs -->
+              <rect x="29" y="102" width="9" height="12" rx="4.5" fill="#2A1540"/>
+              <rect x="42" y="102" width="9" height="12" rx="4.5" fill="#2A1540"/>
+              <ellipse cx="33" cy="115" rx="8" ry="4.5" fill="#1A0808"/>
+              <ellipse cx="47" cy="115" rx="8" ry="4.5" fill="#1A0808"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialogue area -->
+    <div id="dialogue-area">
+      <div id="speaker-label">Narrador</div>
+      <div id="bubble-wrap">
+        <div id="dialogue-bubble">
+          <span id="dialogue-text"></span><span id="typewriter-cursor"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div id="controls">
+      <button class="ctrl-btn" id="btn-prev" disabled>
+        <svg width="14" height="14" viewBox="0 0 14 14"><path d="M10 2L4 7l6 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Anterior
+      </button>
+      <div id="progress-bar-wrap"><div id="progress-bar" style="width:0%"></div></div>
+      <button class="ctrl-btn" id="btn-next">
+        Siguiente
+        <svg width="14" height="14" viewBox="0 0 14 14"><path d="M4 2l6 5-6 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <!-- Floating story art -->
+    <div id="story-art">
+      <img id="story-art-img" src="" alt="">
+    </div>
+
+    <!-- Choice Overlay -->
+    <div id="choice-overlay">
+      <div id="choice-card">
+        <div id="choice-title">La Colmena Decide</div>
+        <div id="choice-question">Sisa ha hecho su propuesta. Solo una semana para intentarlo.<br>¿Que responde la colmena?</div>
+        <button class="choice-btn" id="choice-a">
+          <svg width="28" height="28" viewBox="0 0 28 28">
+            <circle cx="14" cy="14" r="13" fill="#3A7020" stroke="#6AB840" stroke-width="1.5"/>
+            <path d="M7 14l5 5 9-10" stroke="#D4F0A0" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div style="font-size:15px;font-weight:700;">La colmena acepta</div>
+            <div style="font-size:11px;opacity:0.8;font-family:'Quicksand',sans-serif;">Una semana de cambio... quiza el principio de algo nuevo</div>
+          </div>
+        </button>
+        <button class="choice-btn" id="choice-b">
+          <svg width="28" height="28" viewBox="0 0 28 28">
+            <circle cx="14" cy="14" r="13" fill="#6A1020" stroke="#C04060" stroke-width="1.5"/>
+            <path d="M9 9l10 10M19 9L9 19" stroke="#F0A0B0" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div style="font-size:15px;font-weight:700;">La colmena rechaza</div>
+            <div style="font-size:11px;opacity:0.8;font-family:'Quicksand',sans-serif;">El orden antiguo prevalece... pero la semilla ya fue plantada</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- End Overlay -->
+    <div id="end-overlay">
+      <div id="end-card">
+        <div class="end-title">Fin de la Obra</div>
+        <div class="end-quote" id="end-quote-text"></div>
+        <!-- Decorative bees SVG -->
+        <svg viewBox="0 0 200 60" width="200" style="margin: 10px auto; display:block; opacity:0.8">
+          <g transform="translate(30,30)">
+            <ellipse cx="0" cy="0" rx="14" ry="10" fill="#E8B820" stroke="#C48010" stroke-width="1.5"/>
+            <rect x="-8" y="-4" width="16" height="4" rx="2" fill="#2A1010" opacity="0.7"/>
+            <rect x="-8" y="2" width="16" height="4" rx="2" fill="#2A1010" opacity="0.7"/>
+            <circle cx="0" cy="-16" r="9" fill="#E8B820" stroke="#C48010" stroke-width="1.5"/>
+            <ellipse cx="-12" cy="-6" rx="10" ry="6" fill="rgba(126,200,227,0.65)" stroke="rgba(126,200,227,0.9)" stroke-width="1"/>
+            <ellipse cx="12" cy="-6" rx="10" ry="6" fill="rgba(126,200,227,0.65)" stroke="rgba(126,200,227,0.9)" stroke-width="1"/>
+          </g>
+          <g transform="translate(100,25)">
+            <ellipse cx="0" cy="0" rx="16" ry="12" fill="#EDBA25" stroke="#C48010" stroke-width="1.5"/>
+            <rect x="-9" y="-5" width="18" height="5" rx="2" fill="#2A1010" opacity="0.65"/>
+            <rect x="-9" y="2" width="18" height="5" rx="2" fill="#2A1010" opacity="0.65"/>
+            <circle cx="0" cy="-18" r="11" fill="#EDBA25" stroke="#C48010" stroke-width="2"/>
+            <!-- Orange flower -->
+            <circle cx="8" cy="-26" r="4" fill="#FF7020"/>
+            <circle cx="8" cy="-26" r="2" fill="#FFD000"/>
+            <ellipse cx="-14" cy="-8" rx="12" ry="7" fill="rgba(126,200,227,0.7)" stroke="rgba(200,230,250,0.9)" stroke-width="1"/>
+            <ellipse cx="14" cy="-8" rx="12" ry="7" fill="rgba(126,200,227,0.7)" stroke="rgba(200,230,250,0.9)" stroke-width="1"/>
+          </g>
+          <g transform="translate(170,30)">
+            <ellipse cx="0" cy="0" rx="14" ry="10" fill="#F0C030" stroke="#C48010" stroke-width="1.5"/>
+            <rect x="-8" y="-4" width="16" height="4" rx="2" fill="#2A1010" opacity="0.65"/>
+            <rect x="-8" y="2" width="16" height="4" rx="2" fill="#2A1010" opacity="0.7"/>
+            <circle cx="0" cy="-16" r="9" fill="#F0C030" stroke="#C48010" stroke-width="1.5"/>
+            <ellipse cx="-11" cy="-5" rx="10" ry="6" fill="rgba(126,200,227,0.6)" stroke="rgba(126,200,227,0.8)" stroke-width="1"/>
+            <ellipse cx="11" cy="-5" rx="10" ry="6" fill="rgba(126,200,227,0.6)" stroke="rgba(126,200,227,0.8)" stroke-width="1"/>
+          </g>
+        </svg>
+        <button id="btn-restart">Volver a empezar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Director Panel -->
+<div id="director-panel">
+  <div id="director-card">
+    <h2>Modo Director / Elenco</h2>
+    <p class="subtitle">Guion teatral interactivo — Colmena de Piedra Fina</p>
+
+    <div class="cast-section">
+      <h3>Lado Izquierdo: Obreras (interpretadas por varones)</h3>
+      <div class="cast-row">
+        <span class="cast-role">Sisa (protagonista)</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Actor masculino #1</span>
+        <span class="cast-note">Lider, flor naranja</span>
+      </div>
+      <div class="cast-row">
+        <span class="cast-role">Obrera 2</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Actor masculino #2</span>
+        <span class="cast-note">Entusiasta, apoya a Sisa</span>
+      </div>
+      <div class="cast-row">
+        <span class="cast-role">Obrera 3</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Actor masculino #3</span>
+        <span class="cast-note">Indignada, denuncia la injusticia</span>
+      </div>
+    </div>
+
+    <div class="cast-section">
+      <h3>Lado Derecho: Guardianes y Abejorro (interpretados por mujeres)</h3>
+      <div class="cast-row">
+        <span class="cast-role">Viejo Guardian 1</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Actriz #1</span>
+        <span class="cast-note">Autoritario, baston con gema</span>
+      </div>
+      <div class="cast-row">
+        <span class="cast-role">Viejo Guardian 2</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Actriz #2</span>
+        <span class="cast-note">Severo, defiende la tradicion</span>
+      </div>
+      <div class="cast-row">
+        <span class="cast-role">Abejorro</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Actriz #3</span>
+        <span class="cast-note">Orgulloso, ropa oscura y panuelo</span>
+      </div>
+      <div class="cast-row">
+        <span class="cast-role">Viejo Guardian 4</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Actriz #4</span>
+        <span class="cast-note">Advierte del peligro del bosque</span>
+      </div>
+      <div class="cast-row">
+        <span class="cast-role">Narrador/a</span>
+        <span class="cast-arrow">&#x2192;</span>
+        <span class="cast-actor">Estudiante libre (cualquier genero)</span>
+        <span class="cast-note">Voz del cuento</span>
+      </div>
+    </div>
+
+    <div class="pedagogy-box">
+      <h3>Reflexion pedagogica: Ruptura de estereotipos</h3>
+      <p>Este guion utiliza una tecnica pedagogica del teatro critico: la <strong style="color:var(--honey)">inversion de roles de genero</strong>. Los personajes femeninos (obreras que luchan por la igualdad) son interpretados por varones, y los masculinos (guardianes del orden) por mujeres. Esta inversion permite al estudiantado <em>experimentar en carne propia</em> los argumentos del otro lado, desarrollando empatia, pensamiento critico y conciencia sobre los estereotipos sociales. Directamente vinculado a los ejes del MESCP: <strong style="color:var(--honey)">Intraculturalidad, interculturalidad y plurilingüismo</strong>, y al valor de la <strong style="color:var(--honey)">igualdad de oportunidades</strong>.</p>
+    </div>
+
+    <button id="close-director">Cerrar panel</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SCRIPT DATA
+// ============================================================
+
+const SCRIPT = [
+  // ACT 1
+  { id:0, act:1, speaker:'Narrador', char:null,
+    text:'En la Colmena de Piedra Fina, todo estaba organizado desde hace cien años. Las abejas obreras limpiaban las celdas... y los abejorros eran los unicos autorizados para explorar el bosque.',
+    image: 'img/pagina1.jpg',
+    direction:'Las obreras simulan limpiar celdas; los guardianes miran cruzados de brazos.' },
+  { id:1, act:1, speaker:'Sisa', char:'sisa',
+    text:'¡Ya no mas! Llevamos cien anos haciendo lo mismo. ¿Por que nosotras no podemos explorar? ¿Y ellos no pueden aprender a cuidar las celdas?',
+    image: 'img/pagina2.jpg',
+    expression:'determinada' },
+  { id:2, act:1, speaker:'Obrera 2', char:'obrera2',
+    text:'¡Tienes razon Sisa! Yo tambien quiero conocer las flores de las colinas...',
+    image: 'img/obrera2.jpg',
+    expression:'emocionada' },
+  { id:3, act:1, speaker:'Obrera 3', char:'obrera3',
+    text:'¡No es justo que siempre seamos nosotras las que limpiamos mientras ellos reciben todo el reconocimiento!',
+    image: 'img/obrera3.jpg',
+    expression:'indignada' },
+
+  // ACT 2
+  { id:4, act:2, speaker:'Viejo Guardian 1', char:'guardian1',
+    text:'¡Imposible! ¡Las obreras no tienen instinto de orientacion! ¡Se perderan en el bosque! ¡Esto va a destruir la colmena!',
+    image: 'img/pagina3.jpg',
+    expression:'furioso' },
+  { id:5, act:2, speaker:'Viejo Guardian 2', char:'guardian2',
+    text:'¡El orden existe por algo! ¡Cien anos de tradicion no pueden cambiar en un dia por el capricho de una obrera!',
+    image: 'img/viejo2.jpg',
+    expression:'severo' },
+  { id:6, act:2, speaker:'Abejorro', char:'abejorro',
+    text:'¿Y nosotros limpiar celdas? ¡Somos los Grandes Conquistadores del Polen! ¡Eso jamas!',
+    image: 'img/abejorro.jpg',
+    expression:'orgulloso' },
+  { id:7, act:2, speaker:'Viejo Guardian 4', char:'guardian4',
+    text:'¡El bosque es peligroso! ¡Las obreras no estan preparadas! ¡Que sigan en su lugar!',
+    image: 'img/viejo4.jpg',
+    expression:'advertencia' },
+  { id:8, act:2, speaker:'Sisa', char:'sisa',
+    text:'No es un capricho. Es justicia. Si todas aprendamos a hacer todo, la colmena sera mas fuerte, no mas debil.',
+    image: 'img/sisa.jpg',
+    expression:'decidida' },
+  { id:9, act:2, speaker:'Obrera 2', char:'obrera2',
+    text:'¿Y no explorar tambien tiene riesgos? ¿El riesgo de no crecer nunca?',
+    image: 'img/obrera2.jpg',
+    expression:'reflexiva' },
+  { id:10, act:2, speaker:'Obrera 3', char:'obrera3',
+    text:'¡Llevamos cien anos cuidando las celdas! ¡No tenemos menos capacidad, solo nos dieron menos oportunidades!',
+    image: 'img/obrera3.jpg',
+    expression:'firme' },
+  { id:11, act:2, speaker:'Viejo Guardian 1', char:'guardian1',
+    text:'¡Silencio! ¡Esto nunca se ha hecho! ¡El riesgo es demasiado grande!',
+    image: 'img/viejo1.jpg',
+    expression:'furioso' },
+
+  // ACT 3: Decision point
+  { id:12, act:3, speaker:'Sisa', char:'sisa', isDecision:true,
+    text:'Propongo que lo hagamos por una semana. Solo una. Si no funciona, volvemos al orden de siempre. ¿Que dice la colmena?',
+    image: 'img/sisa.jpg',
+    expression:'esperanzadora' },
+
+  // Branch A: Accept
+  { id:13, act:3, speaker:'Abejorro', char:'abejorro', branch:'A',
+    text:'Yo… quiza podria intentar limpiar una celda. Solo una.',
+    image: 'img/abejorro.jpg',
+    expression:'timida' },
+  { id:14, act:3, speaker:'Viejo Guardian 1', char:'guardian1', branch:'A',
+    text:'Bien… una semana. Pero si algo sale mal, ¡la responsabilidad es tuya, Sisa!',
+    image: 'img/viejo1.jpg',
+    expression:'resignado' },
+  { id:15, act:3, speaker:'Obreras (Todas)', char:'sisa', branch:'A',
+    text:'¡Rotar es crecer! ¡Rotar es crecer!',
+    image: 'img/obrerasv2.jpg',
+    expression:'celebracion' },
+
+  // Branch B: Reject
+  { id:16, act:3, speaker:'Viejo Guardian 2', char:'guardian2', branch:'B',
+    text:'¡Votamos y el resultado es no! ¡El orden se mantiene!',
+    image: 'img/viejo2v2.jpg',
+    expression:'triunfo' },
+  { id:17, act:3, speaker:'Sisa', char:'sisa', branch:'B',
+    text:'Hoy dijeron no… pero la semilla ya fue plantada. Y las semillas siempre germinan.',
+    image: 'img/sisav2.jpg',
+    expression:'esperanzadora' },
+
+  // Closing (both branches lead here via endA/endB)
+  { id:18, act:3, speaker:'Narrador', char:null, isEnd:true,
+    text:'Y asi, en la Colmena de Piedra Fina, una pequena abeja llamada Sisa nos enseno que los roles no los define la naturaleza… los define el miedo al cambio.',
+    endQuote:'Los roles no los define la naturaleza... los define el miedo al cambio.' },
+];
+
+// Map chars to colors
+const SPEAKER_COLORS = {
+  'Sisa': { bg: 'linear-gradient(135deg, #E8A020, #F5C842)', border: '#C48010', text: '#2A1505' },
+  'Obrera 2': { bg: 'linear-gradient(135deg, #D49010, #E8B830)', border: '#A07010', text: '#2A1505' },
+  'Obrera 3': { bg: 'linear-gradient(135deg, #C07818, #D89028)', border: '#906010', text: '#2A1505' },
+  'Obreras (Todas)': { bg: 'linear-gradient(135deg, #E8A020, #F5C842)', border: '#C48010', text: '#2A1505' },
+  'Viejo Guardian 1': { bg: 'linear-gradient(135deg, #3A1A50, #5C3080)', border: '#7B4FA0', text: '#F0E0FF' },
+  'Viejo Guardian 2': { bg: 'linear-gradient(135deg, #2A1040, #4A2070)', border: '#6B3F90', text: '#F0E0FF' },
+  'Viejo Guardian 4': { bg: 'linear-gradient(135deg, #1A0A30, #3A1860)', border: '#5B2F80', text: '#F0E0FF' },
+  'Abejorro': { bg: 'linear-gradient(135deg, #402060, #602090)', border: '#8040B0', text: '#F0E0FF' },
+  'Narrador': null,
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentIndex = 0;
+let branch = null; // 'A' or 'B'
+let typingTimer = null;
+let isTyping = false;
+let soundEnabled = false;
+let audioCtx = null;
+
+// Build the actual play sequence based on branch choice
+function buildSequence() {
+  if (branch === null) {
+    // Up to and including the decision (id 0-12)
+    return SCRIPT.filter(s => s.id <= 12 && !s.branch);
+  } else if (branch === 'A') {
+    return [...SCRIPT.filter(s => s.id <= 12 && !s.branch),
+            ...SCRIPT.filter(s => s.branch === 'A'),
+            SCRIPT.find(s => s.id === 18)];
+  } else {
+    return [...SCRIPT.filter(s => s.id <= 12 && !s.branch),
+            ...SCRIPT.filter(s => s.branch === 'B'),
+            SCRIPT.find(s => s.id === 18)];
+  }
+}
+
+let sequence = buildSequence();
+
+// Floating story art elements
+const art = document.getElementById("story-art");
+const artImg = document.getElementById("story-art-img");
+
+function updateScene(scene){
+
+  if(scene && scene.image){
+    artImg.src = scene.image;
+    art.classList.add("show");
+  }else{
+    art.classList.remove("show");
+  }
+
+}
+
+// ============================================================
+// POLLEN PARTICLES
+// ============================================================
+(function createPollen() {
+  const layer = document.getElementById('pollen-layer');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'pollen';
+    const size = 3 + Math.random() * 6;
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      width: ${size}px; height: ${size}px;
+      animation-duration: ${8 + Math.random()*14}s;
+      animation-delay: ${-Math.random()*20}s;
+      opacity: ${0.3 + Math.random()*0.5};
+    `;
+    layer.appendChild(p);
+  }
+})();
+
+// ============================================================
+// WEB AUDIO
+// ============================================================
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playZum(isWorker) {
+  if (!soundEnabled || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  lfo.frequency.value = isWorker ? 8 : 4;
+  lfo.connect(lfoGain);
+  lfoGain.gain.value = isWorker ? 30 : 15;
+  lfoGain.connect(osc.frequency);
+  osc.type = isWorker ? 'sawtooth' : 'triangle';
+  osc.frequency.value = isWorker ? 440 : 220;
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  gain.gain.setValueAtTime(0, audioCtx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+  lfo.start(); osc.start();
+  lfo.stop(audioCtx.currentTime + 0.15);
+  osc.stop(audioCtx.currentTime + 0.15);
+}
+
+// ============================================================
+// TYPEWRITER EFFECT
+// ============================================================
+function typeText(text, charId, callback) {
+  const el = document.getElementById('dialogue-text');
+  const cursor = document.getElementById('typewriter-cursor');
+  el.textContent = '';
+  cursor.style.display = 'inline-block';
+
+  const isWorker = charId && ['sisa','obrera2','obrera3'].includes(charId);
+  if (typingTimer) clearTimeout(typingTimer);
+  isTyping = true;
+  let i = 0;
+
+  function typeChar() {
+    if (i < text.length) {
+      el.textContent += text[i];
+      if (i % 3 === 0) playZum(isWorker);
+      i++;
+      typingTimer = setTimeout(typeChar, 28 + Math.random()*18);
+    } else {
+      isTyping = false;
+      cursor.style.display = 'none';
+      if (callback) setTimeout(callback, 300);
+    }
+  }
+  typeChar();
+}
+
+function skipTyping() {
+  if (!isTyping) return false;
+  clearTimeout(typingTimer);
+  isTyping = false;
+  const step = sequence[currentIndex];
+  if (step) {
+    document.getElementById('dialogue-text').textContent = step.text;
+    document.getElementById('typewriter-cursor').style.display = 'none';
+  }
+  return true;
+}
+
+// ============================================================
+// CHARACTER ANIMATION
+// ============================================================
+const ALL_CHARS = ['sisa','obrera2','obrera3','guardian1','guardian2','guardian4','abejorro'];
+
+function activateChar(charId) {
+  ALL_CHARS.forEach(id => {
+    const el = document.getElementById('char-' + id);
+    if (!el) return;
+    if (id === charId) {
+      el.classList.remove('inactive');
+      el.classList.remove('speaking');
+      void el.offsetWidth; // reflow
+      el.classList.add('speaking');
+      setTimeout(() => el.classList.remove('speaking'), 600);
+    } else {
+      el.classList.add('inactive');
+      el.classList.remove('speaking');
+    }
+  });
+
+  // Special: 'Obreras (Todas)' = all three
+  if (charId === 'sisa' && sequence[currentIndex] && sequence[currentIndex].speaker === 'Obreras (Todas)') {
+    ['sisa','obrera2','obrera3'].forEach(id => {
+      const el = document.getElementById('char-' + id);
+      if (el) {
+        el.classList.remove('inactive','speaking');
+        void el.offsetWidth;
+        el.classList.add('speaking');
+        setTimeout(() => el.classList.remove('speaking'), 600);
+      }
+    });
+  }
+}
+
+function resetAllChars() {
+  ALL_CHARS.forEach(id => {
+    const el = document.getElementById('char-' + id);
+    if (el) { el.classList.remove('inactive','speaking'); }
+  });
+}
+
+// ============================================================
+// RENDER STEP
+// ============================================================
+function renderStep(idx) {
+  const step = sequence[idx];
+  if (!step) return;
+
+  // update floating art for this step
+  updateScene(step);
+
+  const speakerEl = document.getElementById('speaker-label');
+  const bubbleEl = document.getElementById('dialogue-bubble');
+  const actEl = document.getElementById('act-indicator');
+
+  actEl.textContent = 'Acto ' + step.act;
+
+  // Style bubble and label
+  if (step.speaker === 'Narrador') {
+    speakerEl.textContent = 'Narrador';
+    speakerEl.className = 'narrator-label';
+    speakerEl.style.background = '';
+    speakerEl.style.borderColor = '';
+    speakerEl.style.color = '';
+    bubbleEl.className = 'narrator-bubble';
+    resetAllChars();
+  } else {
+    const col = SPEAKER_COLORS[step.speaker];
+    speakerEl.textContent = step.speaker;
+    speakerEl.className = '';
+    if (col) {
+      speakerEl.style.background = col.bg;
+      speakerEl.style.borderColor = col.border;
+      speakerEl.style.color = col.text;
+    }
+    bubbleEl.className = '';
+    if (step.char) activateChar(step.char);
+  }
+
+  // Stage direction prefix
+  let displayText = step.text;
+  if (step.direction) displayText = step.direction + '\n\n' + step.text;
+
+  typeText(displayText, step.char, null);
+
+  // Progress bar
+  const pct = sequence.length <= 1 ? 100 : Math.round((idx / (sequence.length - 1)) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // Buttons
+  document.getElementById('btn-prev').disabled = idx === 0;
+
+  // If last step is end, hide next
+  if (step.isEnd) {
+    document.getElementById('btn-next').style.display = 'none';
+  } else {
+    document.getElementById('btn-next').style.display = '';
+    document.getElementById('btn-next').disabled = false;
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goNext() {
+  if (skipTyping()) return;
+
+  const step = sequence[currentIndex];
+
+  // Decision point
+  if (step && step.isDecision && branch === null) {
+    showChoice();
+    return;
+  }
+
+  // End card
+  if (step && step.isEnd) {
+    showEnd(step.endQuote);
+    return;
+  }
+
+  if (currentIndex < sequence.length - 1) {
+    currentIndex++;
+    renderStep(currentIndex);
+  }
+}
+
+function goPrev() {
+  if (skipTyping()) return;
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderStep(currentIndex);
+  }
+}
+
+// ============================================================
+// CHOICE
+// ============================================================
+function showChoice() {
+  document.getElementById('choice-overlay').classList.add('active');
+}
+
+document.getElementById('choice-a').addEventListener('click', () => {
+  branch = 'A';
+  sequence = buildSequence();
+  document.getElementById('choice-overlay').classList.remove('active');
+  currentIndex++;
+  renderStep(currentIndex);
+});
+
+document.getElementById('choice-b').addEventListener('click', () => {
+  branch = 'B';
+  sequence = buildSequence();
+  document.getElementById('choice-overlay').classList.remove('active');
+  currentIndex++;
+  renderStep(currentIndex);
+});
+
+// ============================================================
+// END CARD
+// ============================================================
+function showEnd(quote) {
+  document.getElementById('end-quote-text').textContent = '"' + (quote || '') + '"';
+  document.getElementById('end-overlay').classList.add('active');
+}
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+  branch = null;
+  currentIndex = 0;
+  sequence = buildSequence();
+  document.getElementById('end-overlay').classList.remove('active');
+  document.getElementById('btn-next').style.display = '';
+  resetAllChars();
+  renderStep(0);
+});
+
+// ============================================================
+// SOUND TOGGLE
+// ============================================================
+document.getElementById('sound-btn').addEventListener('click', () => {
+  initAudio();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  soundEnabled = !soundEnabled;
+  document.getElementById('wave-lines').setAttribute('display', soundEnabled ? '' : 'none');
+  document.getElementById('mute-lines').setAttribute('display', soundEnabled ? 'none' : '');
+});
+
+// ============================================================
+// DIRECTOR PANEL
+// ============================================================
+document.getElementById('director-btn').addEventListener('click', () => {
+  document.getElementById('director-panel').classList.add('active');
+});
+document.getElementById('close-director').addEventListener('click', () => {
+  document.getElementById('director-panel').classList.remove('active');
+});
+
+// ============================================================
+// CONTROLS
+// ============================================================
+document.getElementById('btn-next').addEventListener('click', goNext);
+document.getElementById('btn-prev').addEventListener('click', goPrev);
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goNext(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
+  if (e.key === 'Escape') {
+    document.getElementById('director-panel').classList.remove('active');
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+renderStep(0);
+</script>
+</body>
+</html>
